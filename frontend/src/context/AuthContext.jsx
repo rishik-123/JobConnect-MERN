@@ -63,6 +63,24 @@ export const AuthProvider = ({ children }) => {
     return data.user;
   };
 
+  const adminLogin = async (email, password, adminPasscode) => {
+    const res = await fetch(`${BACKEND_URL}/api/admin/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, adminPasscode })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || "Admin authentication failed");
+    }
+
+    localStorage.setItem("token", data.token);
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  };
+
   const register = async (userData) => {
     const res = await fetch(`${BACKEND_URL}/api/auth/register`, {
       method: "POST",
@@ -88,7 +106,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout, setUser }}>
+    <AuthContext.Provider value={{ user, token, loading, login, adminLogin, register, logout, setUser }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,24 +1,35 @@
 import React, { useState, useEffect, useContext } from "react";
 import { AuthContext, BACKEND_URL } from "../context/AuthContext";
-import { User, Share2, Briefcase, FileText, Award, AlertCircle, Calendar } from "lucide-react";
+import { User, Share2, Briefcase, FileText, AlertCircle, Calendar, Star, Bell, CheckCircle2, Building2 } from "lucide-react";
 
 export default function Dashboard() {
   const { token, user, setUser } = useContext(AuthContext);
   const [profile, setProfile] = useState(null);
+  const [notifications, setNotifications] = useState([]);
+  const [shortlistData, setShortlistData] = useState({ isShortlisted: false, shortlists: [] });
   const [loading, setLoading] = useState(true);
 
   const fetchProfile = async () => {
     if (!token) return;
     try {
-      const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-      if (res.ok) {
-        const data = await res.json();
+      const [resMe, resNotifs] = await Promise.all([
+        fetch(`${BACKEND_URL}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${BACKEND_URL}/api/user/notifications`, { headers: { Authorization: `Bearer ${token}` } })
+      ]);
+
+      if (resMe.ok) {
+        const data = await resMe.json();
         setProfile(data);
-        setUser(data); // Sync globally
+        setUser(data);
+      }
+
+      if (resNotifs.ok) {
+        const data = await resNotifs.json();
+        setNotifications(data.notifications || []);
+        setShortlistData({
+          isShortlisted: data.isShortlisted || false,
+          shortlists: data.shortlists || []
+        });
       }
     } catch (err) {
       console.error("Fetch profile details error:", err);
@@ -46,13 +57,37 @@ export default function Dashboard() {
   }
 
   const userProfile = profile || user;
+  const isShortlisted = shortlistData.isShortlisted || userProfile?.isShortlisted;
+  const shortlistsList = shortlistData.shortlists || userProfile?.shortlists || [];
 
   return (
     <div className="dashboard-page">
       <div className="network-header">
         <h1>Your Portfolio Dashboard</h1>
-        <p>Monitor your skills profile, professional peers, achievements, and customized matched jobs</p>
+        <p>Monitor your skills profile, shortlist statuses, professional peers, and corporate matches</p>
       </div>
+
+      {/* SHORTLISTED HERO BANNER */}
+      {isShortlisted && (
+        <div className="shortlist-alert-banner">
+          <div className="shortlist-alert-icon">
+            <Star size={32} />
+          </div>
+          <div className="shortlist-alert-content">
+            <h2>🎉 Congratulations! Your Resume Has Been Shortlisted!</h2>
+            <p>A corporate recruiter has evaluated your uploaded resume and selected you for recruitment opportunities. Check your registered email inbox for formal contact.</p>
+            {shortlistsList.length > 0 && (
+              <div className="shortlist-companies-tags">
+                {shortlistsList.map((sh, idx) => (
+                  <span key={idx} className="shortlist-badge-item">
+                    <Building2 size={14} /> <strong>{sh.company}</strong> — {sh.jobTitle}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="dashboard-grid">
         {/* SIDEBAR PROFILE SUMMARY */}
@@ -71,8 +106,16 @@ export default function Dashboard() {
               <span>{userProfile?.email}</span>
             </div>
             <div className="profile-detail-item">
-              <span>Contact</span>
-              <span>{userProfile?.contactnumber || "N/A"}</span>
+              <span>Shortlist Status</span>
+              <span>
+                {isShortlisted ? (
+                  <strong style={{ color: "#4ade80", display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                    <CheckCircle2 size={14} /> Shortlisted
+                  </strong>
+                ) : (
+                  <span style={{ color: "var(--text-grey)" }}>Under Review</span>
+                )}
+              </span>
             </div>
             <div className="profile-detail-item">
               <span>Role</span>
@@ -87,6 +130,26 @@ export default function Dashboard() {
 
         {/* PANELS */}
         <div className="dashboard-panels">
+          {/* NOTIFICATIONS & SHORTLIST MESSAGES */}
+          {notifications.length > 0 && (
+            <div className="panel-card notifications-panel">
+              <h3>
+                <Bell size={20} style={{ color: "#4ade80" }} /> Recruiter Notifications
+              </h3>
+              <div className="notifications-list">
+                {notifications.map((notif, index) => (
+                  <div key={index} className={`notif-card ${notif.type}`}>
+                    <div className="notif-header">
+                      <h4>{notif.title}</h4>
+                      <span className="notif-date">{new Date(notif.createdAt).toLocaleDateString()}</span>
+                    </div>
+                    <p>{notif.message}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* SKILL PROFILE */}
           <div className="panel-card">
             <h3>

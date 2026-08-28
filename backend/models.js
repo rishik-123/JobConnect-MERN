@@ -10,6 +10,20 @@ const UserSchema = new mongoose.Schema({
   role: { type: String, default: "user", enum: ["user", "admin"] },
   skills: { type: [String], default: [] },
   resumePath: { type: String, default: "" },
+  isShortlisted: { type: Boolean, default: false },
+  shortlists: [{
+    company: { type: String, required: true },
+    jobTitle: { type: String, default: "General Position" },
+    shortlistedAt: { type: Date, default: Date.now },
+    notes: { type: String, default: "" }
+  }],
+  notifications: [{
+    title: { type: String, required: true },
+    message: { type: String, required: true },
+    type: { type: String, default: "info" }, // 'shortlist', 'job', 'system'
+    read: { type: Boolean, default: false },
+    createdAt: { type: Date, default: Date.now }
+  }],
   connections: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
   recommendations: [{
     title: { type: String, required: true },
@@ -17,6 +31,15 @@ const UserSchema = new mongoose.Schema({
     description: { type: String, default: "" },
     recommendedAt: { type: Date, default: Date.now }
   }]
+}, { timestamps: true });
+
+const CompanySchema = new mongoose.Schema({
+  name: { type: String, required: true, unique: true },
+  industry: { type: String, default: "Technology" },
+  location: { type: String, default: "Remote / Onsite" },
+  description: { type: String, default: "" },
+  website: { type: String, default: "" },
+  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }
 }, { timestamps: true });
 
 const AchievementSchema = new mongoose.Schema({
@@ -35,5 +58,7 @@ const HackathonSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 export const User = mongoose.model("User", UserSchema);
+export const Company = mongoose.model("Company", CompanySchema);
 export const Achievement = mongoose.model("Achievement", AchievementSchema);
 export const Hackathon = mongoose.model("Hackathon", HackathonSchema);
+

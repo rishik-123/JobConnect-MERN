@@ -64,13 +64,16 @@ export default function Navbar() {
         )}
       </ul>
 
-      <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+      <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
         {!token ? (
           <>
-            <Link to="/login" className="btn-secondary" style={{ padding: "8px 18px", fontSize: "13px" }}>
-              Login
+            <Link to="/login" className="btn-secondary" style={{ padding: "8px 16px", fontSize: "13px" }}>
+              User Login
             </Link>
-            <Link to="/register" className="btn-primary" style={{ padding: "8px 18px", fontSize: "13px" }}>
+            <Link to="/admin/login" className="btn-secondary" style={{ padding: "8px 16px", fontSize: "13px", borderColor: "#38bdf8", color: "#38bdf8" }}>
+              <ShieldCheck size={14} style={{ display: "inline", verticalAlign: "middle", marginRight: "4px" }} /> Admin Portal
+            </Link>
+            <Link to="/register" className="btn-primary" style={{ padding: "8px 16px", fontSize: "13px" }}>
               Register
             </Link>
           </>
